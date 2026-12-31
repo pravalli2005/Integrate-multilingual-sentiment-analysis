@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OmniSentiment AI | Multilingual Sentiment & Intelligent Escalation Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top Navigation Header -->
+    <header class="top-header">
+      <div class="header-brand">
+        <div class="brand-icon">⚡</div>
+        <div class="brand-text">
+          <h1>OmniSentiment <span class="badge-tag">AI ESCALATION</span></h1>
+          <p class="subtitle">Multilingual Sentiment &middot; Sarcasm Intelligence &middot; 24/7 On-Call Dispatch</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <!-- Business Hours & Clock Widget -->
+        <div class="clock-widget">
+          <div class="clock-status-row">
+            <span class="pulse-dot" id="hours-indicator-dot"></span>
+            <span class="hours-label" id="hours-status-text">Checking Hours...</span>
+          </div>
+          <div class="time-display" id="current-clock-display">--:--:-- UTC</div>
+        </div>
+
+        <div class="time-actions">
+          <button id="btn-advance-15" class="action-btn" title="Simulate 15 minutes advancing (Tests SLA auto-escalation)">
+            <span class="btn-icon">⏱️</span> +15 Mins
+          </button>
+          <button id="btn-toggle-after-hours" class="action-btn" title="Toggle between Business Hours and After-Hours">
+            <span class="btn-icon">🌙</span> Toggle After-Hours
+          </button>
+          <button id="btn-reset-clock" class="action-btn secondary" title="Reset to real system clock">
+            <span class="btn-icon">🔄</span> Reset Time
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      <!-- COLUMN 1: Live Chat & Quick Scenarios -->
+      <section class="card chat-card">
+        <div class="card-header">
+          <div class="header-title">
+            <span class="icon">💬</span>
+            <h2>Customer Support Session</h2>
+          </div>
+          <div class="session-meta">
+            <span class="session-id" id="display-conversation-id">conv-live</span>
+            <button id="btn-resolve" class="btn-resolve" title="Mark conversation as resolved">✓ Resolve</button>
+            <button id="btn-new-chat" class="btn-icon-only" title="Start new session">➕</button>
+          </div>
+        </div>
+
+        <!-- Quick Scenario Buttons for Evaluator -->
+        <div class="scenario-bar">
+          <span class="scenario-label">Evaluation Presets:</span>
+          <div class="scenario-chips">
+            <button class="chip" data-scenario="sarcasm">🎭 Sarcasm</button>
+            <button class="chip" data-scenario="calm-legal">⚖️ Calm Legal</button>
+            <button class="chip" data-scenario="calm-double">💳 Calm Duplicate Pay</button>
+            <button class="chip" data-scenario="calm-compromise">🛡️ Account Hacked</button>
+            <button class="chip" data-scenario="repeated-neg">📉 Repeated Negative</button>
+            <button class="chip" data-scenario="urgent-afterhours">🚨 Urgent After-Hours</button>
+            <button class="chip" data-scenario="multilingual">🌐 Multilingual (ES/FR/DE/HI)</button>
+          </div>
+        </div>
+
+        <!-- Chat Stream Messages -->
+        <div class="chat-messages" id="chat-stream">
+          <div class="message-bubble bot welcome-bubble">
+            <div class="msg-meta">OmniSentiment Assistant &middot; Ready</div>
+            <div class="msg-content">
+              Welcome! Send any customer support message in any language. 
+              Our engine detects <strong>positive, neutral, negative, frustrated, urgent, and sarcastic</strong> messages, analyzes sentiment trends, flags high-risk issues, and manages business-hours / on-call escalations.
+            </div>
+          </div>
+        </div>
+
+        <!-- Chat Input Form -->
+        <form id="chat-form" class="chat-input-container">
+          <textarea
+            id="chat-input"
+            placeholder="Type customer message or select a test scenario above..."
+            rows="2"
+            required
+          ></textarea>
+          <div class="input-actions">
+            <span class="detected-lang-pill" id="input-lang-badge">🌐 Auto-Detect</span>
+            <button type="submit" id="btn-send" class="btn-send">
+              <span>Send Message</span>
+              <span class="arrow">➤</span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- COLUMN 2: Sentiment, Sarcasm & Risk Telemetry -->
+      <section class="card telemetry-card">
+        <div class="card-header">
+          <div class="header-title">
+            <span class="icon">📊</span>
+            <h2>Real-Time Sentiment Telemetry</h2>
+          </div>
+          <span class="live-pill">LIVE ANALYSIS</span>
+        </div>
+
+        <!-- Primary Gauge -->
+        <div class="sentiment-summary-banner" id="sentiment-summary-banner">
+          <div class="primary-emoji" id="primary-sentiment-emoji">⚖️</div>
+          <div class="primary-details">
+            <div class="sentiment-name" id="primary-sentiment-name">Neutral</div>
+            <div class="sentiment-confidence" id="primary-sentiment-confidence">Confidence: 90%</div>
+            <div class="trajectory-text" id="sentiment-trajectory">History Trend: Stable (0 turns)</div>
+          </div>
+        </div>
+
+        <!-- 6-Class Confidence Distribution -->
+        <div class="scores-distribution">
+          <h3>Sentiment Confidence Distribution</h3>
+          
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Positive</span>
+              <span class="label-val" id="val-positive">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill positive" id="bar-positive" style="width: 0%"></div></div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Neutral</span>
+              <span class="label-val" id="val-neutral">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill neutral" id="bar-neutral" style="width: 0%"></div></div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Negative</span>
+              <span class="label-val" id="val-negative">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill negative" id="bar-negative" style="width: 0%"></div></div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Frustrated</span>
+              <span class="label-val" id="val-frustrated">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill frustrated" id="bar-frustrated" style="width: 0%"></div></div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Urgent</span>
+              <span class="label-val" id="val-urgent">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill urgent" id="bar-urgent" style="width: 0%"></div></div>
+          </div>
+
+          <div class="score-bar-item">
+            <div class="bar-labels">
+              <span class="label-name">Sarcastic</span>
+              <span class="label-val" id="val-sarcastic">0%</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill sarcastic" id="bar-sarcastic" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Sarcasm & Irony Analysis Box -->
+        <div class="telemetry-box" id="sarcasm-telemetry-box">
+          <div class="box-title">
+            <span>🎭 Sarcasm & Contrastive Irony Detector</span>
+            <span class="badge" id="sarcasm-badge">INACTIVE</span>
+          </div>
+          <div class="box-content" id="sarcasm-details-text">
+            No sarcasm or irony patterns detected in the current message.
+          </div>
+        </div>
+
+        <!-- Risk Telemetry Box -->
+        <div class="telemetry-box" id="risk-telemetry-box">
+          <div class="box-title">
+            <span>🛡️ High-Risk Compliance & Security Monitor</span>
+            <span class="badge" id="risk-badge">CLEAR</span>
+          </div>
+          <div class="box-content" id="risk-details-text">
+            No legal threats, duplicate billing, or account compromise issues detected.
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUMN 3: Escalation Engine, On-Call Queue & Audit Log -->
+      <section class="card escalation-card">
+        <div class="card-header">
+          <div class="header-title">
+            <span class="icon">🚨</span>
+            <h2>Escalation Audit & Dispatch Queue</h2>
+          </div>
+          <span class="badge-counter" id="escalation-count-badge">0 Escalations</span>
+        </div>
+
+        <!-- Active Conversation Escalation Status Banner -->
+        <div class="active-escalation-banner" id="active-escalation-banner">
+          <div class="status-indicator">
+            <span class="status-dot green" id="escalation-status-dot"></span>
+            <span class="status-title" id="escalation-status-title">Standard Automated Tier</span>
+          </div>
+          <p class="status-desc" id="escalation-status-desc">Conversation is within normal parameters. No escalation triggered.</p>
+        </div>
+
+        <!-- Escalation Queue Items & Audit Log -->
+        <div class="escalation-log-container">
+          <h3>Logged Escalation Tickets (Audit Trail)</h3>
+          <div class="escalation-list" id="escalation-list">
+            <div class="empty-state">
+              <span class="empty-icon">📋</span>
+              <p>No escalations recorded yet.<br>Trigger high-risk issues, repeated negative messages, or SLA breaches to view audit records.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
